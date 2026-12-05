@@ -1,33 +1,156 @@
 <?xml version="1.0"?>
 <scenario>
+    <!-- 1. ENVIRONMENT & WATER OPTICS -->
     <environment>
-        <ned latitude="1.34" longitude="103.68"/>
+        <!-- Singapore Polytechnic / SAUVC Coordinates -->
+        <ned latitude="1.3098" longitude="103.7775"/>
         <ocean>
-            <water density="1000.0" jerlov="0.2"/>
+            <!-- Freshwater pool density; Jerlov 0.15-0.25 gives realistic indoor/outdoor pool visibility -->
+            <water density="998.0" jerlov="0.20"/>
             <waves height="0.0"/>
+            <current type="uniform">
+                <velocity xyz="0.0 0.0 0.0"/>
+            </current>
         </ocean>
         <atmosphere>
-            <sun azimuth="45.0" elevation="60.0"/>
+            <sun azimuth="65.0" elevation="75.0"/>
         </atmosphere>
     </environment>
 
+    <!-- 2. PHYSICAL MATERIALS -->
     <materials>
-        <material name="Neutral" density="1000.0" restitution="0.1"/>
-        <material name="Aluminium" density="2700.0" restitution="0.5"/>
+        <material name="Concrete" density="2400.0" restitution="0.1"/>
+        <material name="PVC" density="1380.0" restitution="0.3"/>
+        <material name="Steel" density="7800.0" restitution="0.2"/>
+        <material name="Foam" density="200.0" restitution="0.1"/>
     </materials>
 
+    <!-- 3. VISUAL LOOKS & SHADERS -->
     <looks>
-        <look name="PoolBlue" rgb="0.2 0.5 0.8" roughness="0.5"/>
-        <look name="GateOrange" rgb="1.0 0.3 0.0" roughness="0.3"/>
+        <look name="PoolTileLight" rgb="0.35 0.72 0.85" roughness="0.4" metalness="0.0"/>
+        <look name="PoolWall" rgb="0.28 0.65 0.80" roughness="0.5" metalness="0.0"/>
+        <look name="LaneBlack" rgb="0.08 0.10 0.12" roughness="0.6"/>
+        <look name="GateOrange" rgb="1.0 0.25 0.0" roughness="0.3"/>
+        <look name="GateGreen" rgb="0.1 0.85 0.2" roughness="0.3"/>
+        <look name="FlareRed" rgb="0.95 0.1 0.1" roughness="0.25"/>
+        <look name="FlareYellow" rgb="1.0 0.85 0.05" roughness="0.25"/>
+        <look name="MatBlue" rgb="0.1 0.2 0.75" roughness="0.7"/>
+        <look name="DrumRed" rgb="0.85 0.12 0.12" roughness="0.4"/>
+        <look name="DrumBlue" rgb="0.12 0.35 0.9" roughness="0.4"/>
     </looks>
 
-    <!-- Pool Floor -->
-    <static name="PoolFloor" type="plane">
-        <material name="Neutral"/>
-        <look name="PoolBlue"/>
-        <world_transform xyz="0.0 0.0 3.0" rpy="0.0 0.0 0.0"/>
+    <!-- 4. ENCLOSED COMPETITION POOL (25m Long x 15m Wide x 2.5m Deep) -->
+    <!-- Pool Floor at Z = 2.5m (NED frame: +Z is down) -->
+    <static name="PoolFloor" type="box">
+        <dimensions xyz="25.0 15.0 0.2"/>
+        <material name="Concrete"/>
+        <look name="PoolTileLight"/>
+        <world_transform xyz="10.0 0.0 2.6" rpy="0.0 0.0 0.0"/>
     </static>
 
-    <!-- Include your AUV and competition props here -->
-    <!-- <include file="$(find sauvc_sim)/scenarios/auv.scn"/> -->
+    <!-- Pool Walls -->
+    <static name="PoolWallNorth" type="box">
+        <dimensions xyz="0.3 15.6 3.0"/>
+        <material name="Concrete"/>
+        <look name="PoolWall"/>
+        <world_transform xyz="22.65 0.0 1.5" rpy="0.0 0.0 0.0"/>
+    </static>
+    <static name="PoolWallSouth" type="box">
+        <dimensions xyz="0.3 15.6 3.0"/>
+        <material name="Concrete"/>
+        <look name="PoolWall"/>
+        <world_transform xyz="-2.65 0.0 1.5" rpy="0.0 0.0 0.0"/>
+    </static>
+    <static name="PoolWallEast" type="box">
+        <dimensions xyz="25.0 0.3 3.0"/>
+        <material name="Concrete"/>
+        <look name="PoolWall"/>
+        <world_transform xyz="10.0 7.65 1.5" rpy="0.0 0.0 0.0"/>
+    </static>
+    <static name="PoolWallWest" type="box">
+        <dimensions xyz="25.0 0.3 3.0"/>
+        <material name="Concrete"/>
+        <look name="PoolWall"/>
+        <world_transform xyz="10.0 -7.65 1.5" rpy="0.0 0.0 0.0"/>
+    </static>
+
+    <!-- Bottom Navigation Lane Line (from start zone toward gate) -->
+    <static name="BottomLaneLine1" type="box">
+        <dimensions xyz="18.0 0.25 0.01"/>
+        <material name="Concrete"/>
+        <look name="LaneBlack"/>
+        <world_transform xyz="9.0 0.0 2.495" rpy="0.0 0.0 0.0"/>
+    </static>
+
+    <!-- 5. SAUVC TASK 1: QUALIFICATION GATE (at X = 6.0m) -->
+    <!-- Gate Width: 1.5m, Height: 1.2m, Top bar just below surface -->
+    <static name="GateTopBar" type="cylinder">
+        <dimensions radius="0.04" height="1.6"/>
+        <material name="PVC"/>
+        <look name="GateOrange"/>
+        <world_transform xyz="6.0 0.0 0.4" rpy="1.5708 0.0 0.0"/>
+    </static>
+    <static name="GateLeftPost" type="cylinder">
+        <dimensions radius="0.04" height="1.4"/>
+        <material name="PVC"/>
+        <look name="GateOrange"/>
+        <world_transform xyz="6.0 -0.75 1.1" rpy="0.0 0.0 0.0"/>
+    </static>
+    <static name="GateRightPost" type="cylinder">
+        <dimensions radius="0.04" height="1.4"/>
+        <material name="PVC"/>
+        <look name="GateGreen"/>
+        <world_transform xyz="6.0 0.75 1.1" rpy="0.0 0.0 0.0"/>
+    </static>
+
+    <!-- 6. SAUVC TASK 2: FLARES (Red & Yellow Obstacle/Touch Poles at X = 11.0m) -->
+    <!-- Red Flare (Avoid / Touch depending on rules) -->
+    <static name="RedFlarePole" type="cylinder">
+        <dimensions radius="0.045" height="1.6"/>
+        <material name="PVC"/>
+        <look name="FlareRed"/>
+        <world_transform xyz="11.0 -0.6 1.7" rpy="0.0 0.0 0.0"/>
+    </static>
+    <!-- Yellow Flare -->
+    <static name="YellowFlarePole" type="cylinder">
+        <dimensions radius="0.045" height="1.6"/>
+        <material name="PVC"/>
+        <look name="FlareYellow"/>
+        <world_transform xyz="11.5 1.2 1.7" rpy="0.0 0.0 0.0"/>
+    </static>
+
+    <!-- 7. SAUVC TASK 3: TARGET MAT & DROP DRUMS (at X = 16.5m) -->
+    <!-- Blue Target Mat on Pool Floor -->
+    <static name="TargetMat" type="box">
+        <dimensions xyz="2.0 2.0 0.02"/>
+        <material name="PVC"/>
+        <look name="MatBlue"/>
+        <world_transform xyz="16.5 -1.5 2.49" rpy="0.0 0.0 0.0"/>
+    </static>
+
+    <!-- Drop Drums / Buckets -->
+    <static name="DropDrumRed" type="cylinder">
+        <dimensions radius="0.28" height="0.45"/>
+        <material name="PVC"/>
+        <look name="DrumRed"/>
+        <world_transform xyz="16.5 -1.9 2.26" rpy="0.0 0.0 0.0"/>
+    </static>
+    <static name="DropDrumBlue" type="cylinder">
+        <dimensions radius="0.28" height="0.45"/>
+        <material name="PVC"/>
+        <look name="DrumBlue"/>
+        <world_transform xyz="16.5 -1.1 2.26" rpy="0.0 0.0 0.0"/>
+    </static>
+
+    <!-- 8. SAUVC TASK 4: ACOUSTIC PINGER BEACON (near Target Mat) -->
+    <static name="AcousticPinger" type="cylinder">
+        <dimensions radius="0.05" height="0.25"/>
+        <material name="Steel"/>
+        <look name="FlareYellow"/>
+        <world_transform xyz="16.5 -1.5 2.35" rpy="0.0 0.0 0.0"/>
+    </static>
+
+    <!-- 9. INCLUDE THE BLUEROV2 HEAVY AUV -->
+    <!-- Note: Stonefish resolves <include> paths relative to simulation_data (sim/resources/) -->
+    <include file="bluerov2_heavy/bluerov2_heavy.scn"/>
 </scenario>
