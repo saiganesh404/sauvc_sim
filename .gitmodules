@@ -1,0 +1,3 @@
+[submodule "sim/stonefish_ros2"]
+    path = sim/stonefish_ros2
+    url = git@github.com:saiganesh404/stonefish_ros2.git

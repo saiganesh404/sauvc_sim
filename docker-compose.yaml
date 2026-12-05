@@ -1,0 +1,6 @@
+services:
+  ardusub-sitl:
+    build:
+      context: /docker
+      dockerfile: ardusub.Dockerfile
+    image: 
